@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  
+  <meta http-equiv="refresh" content="0; url=https://tactics-dylan-school-garlic.trycloudflare.com" />
   <title>《試掣！》線上製作工作台入口</title>
   <style>
     :root { --paper:#FFF8EC; --ink:#141414; --vermilion:#F54D36; --teal:#00A3A7; --muted:#665E52; }
@@ -41,12 +41,17 @@
 <body>
   <main class="card">
     
-      <div class="badge offline">○ 主機目前離線</div>
+      <div class="badge online">● 主機線上運作中</div>
       <h1>《試掣！》線上製作工作台</h1>
-      <p>主機工作台目前尚未啟動線上通道。</p>
-      <p class="hint">管理員啟動 <code>./scripts/start_workbench_online.sh</code> 後，此頁面將於約 30–60 秒內自動切換至最新加密網址，重新整理即可進入。</p>
-      <button class="btn" type="button" onclick="location.reload()">↻ 重新檢查連線</button>
-      <div class="meta">最後更新：29/12/2026 10:14:07</div>
+      <p>正在自動跳轉至目前的加密協作通道…</p>
+      <a id="goBtn" class="btn" href="https://tactics-dylan-school-garlic.trycloudflare.com">立即進入工作台 →</a>
+      <div class="meta">通道更新時間：29/12/2026 10:16:31<br/>若網頁顯示 530 / 無法連線，表示主機剛休息，請通知管理員重新開啟。</div>
+      <script>
+        (function () {
+          var target = "https://tactics-dylan-school-garlic.trycloudflare.com";
+          if (target) window.location.replace(target);
+        })();
+      </script>
     
   </main>
 </body>
