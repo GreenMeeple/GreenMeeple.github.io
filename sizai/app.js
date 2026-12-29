@@ -1,6 +1,6 @@
 // 《試掣！》工作台前端（P1 音訊鎖定 + P2 素材選擇 + P3 視覺審片）
-import { createMediaGate } from './media_gate.js?v=36f02501ca';
-import { createVisualGate } from './visual_gate.js?v=36f02501ca';
+import { createMediaGate } from './media_gate.js?v=24633db0b6';
+import { createVisualGate } from './visual_gate.js?v=24633db0b6';
 
 const TRACKS = [
   { key: 'ben', label: 'Ben', color: '#0284C7' },
@@ -276,29 +276,102 @@ function setDirty(v) {
   el.classList.toggle('dirty', v);
 }
 
-function renderSpecSelect() {
-  const sel = $('specSelect');
-  if (!sel) return;
-  const pending = state.specs.filter((s) => s.status?.visual !== 'approved');
-  const approved = state.specs.filter((s) => s.status?.visual === 'approved');
-  const renderOpts = (list, prefix = '') => list
-    .map((s) => `<option value="${esc(s.path)}">${prefix}${esc(s.id)}</option>`)
-    .join('');
+function parseSpecMeta(s) {
+  const pathMatch = /^02_Episodes\/([^/]+)\//.exec(String(s.path || ''));
+  const idStr = String(s.id || '');
+  const epFolder = pathMatch ? pathMatch[1] : idStr.replace(/_Q\d+$/i, '');
+  const epNumMatch = /^EP(\d+)/i.exec(epFolder);
+  const epNum = epNumMatch ? Number(epNumMatch[1]) : -1;
+  const epCode = epNumMatch ? epNumMatch[0].toUpperCase() : epFolder;
+  const epTitle = epFolder.replace(/^EP\d+_?/i, '');
+  const epDisplay = epTitle ? `${epCode}：${epTitle}` : epCode;
+  const qMatch = /_(Q\d+)$/i.exec(idStr);
+  const qTag = qMatch ? qMatch[1].toUpperCase() : idStr;
+  const qNum = qMatch ? Number(qMatch[1].slice(1)) : 9999;
+  const st = s.status || {};
+  let stage = '進行中';
+  if (st.visual === 'approved') stage = '已定稿';
+  else if (st.media === 'approved' || st.visual === 'draft') stage = '🎬 審片中';
+  else if (st.audio === 'approved') stage = '🎞️ 待配片';
+  else if (st.audio === 'draft') stage = '🎙️ 音訊粗剪';
+  return { ...s, epFolder, epNum, epCode, epDisplay, qTag, qNum, stage };
+}
 
-  let html = '';
-  if (pending.length) {
-    html += `<optgroup label="待審 / 進行中（${pending.length}）">${renderOpts(pending)}</optgroup>`;
+function sortSpecList(list) {
+  return [...list].sort((a, b) => (b.epNum - a.epNum) || a.epFolder.localeCompare(b.epFolder) || (a.qNum - b.qNum) || a.id.localeCompare(b.id));
+}
+
+function renderSpecSelect() {
+  const wrap = $('specDropdowns');
+  if (!wrap) return;
+  const metas = state.specs.map(parseSpecMeta);
+  const pending = metas.filter((s) => s.status?.visual !== 'approved');
+  const approved = metas.filter((s) => s.status?.visual === 'approved');
+
+  const epMap = new Map();
+  for (const s of pending) {
+    if (!epMap.has(s.epFolder)) epMap.set(s.epFolder, { epNum: s.epNum, epCode: s.epCode, epDisplay: s.epDisplay, items: [] });
+    epMap.get(s.epFolder).items.push(s);
   }
+  const epGroups = [...epMap.values()].sort((a, b) => (b.epNum - a.epNum) || a.epDisplay.localeCompare(b.epDisplay));
+
+  const frag = document.createDocumentFragment();
+
+  for (const grp of epGroups) {
+    grp.items.sort((a, b) => (a.qNum - b.qNum) || a.id.localeCompare(b.id));
+    const sel = document.createElement('select');
+    sel.className = 'ep-spec-select';
+    sel.title = `${grp.epDisplay}（進行中 ${grp.items.length} 題）`;
+    const isActive = grp.items.some((x) => x.path === state.specPath);
+    if (isActive) sel.classList.add('active');
+    const opts = [
+      `<option value="">${esc(grp.epDisplay)}（${grp.items.length}）</option>`,
+      ...grp.items.map((x) => `<option value="${esc(x.path)}">${esc(x.epCode)} · ${esc(x.qTag)}（${esc(x.stage)}）</option>`),
+    ];
+    sel.innerHTML = opts.join('');
+    sel.value = isActive ? state.specPath : '';
+    sel.onchange = () => {
+      if (sel.value && sel.value !== state.specPath) loadSpecAt(sel.value);
+    };
+    frag.appendChild(sel);
+  }
+
   if (approved.length) {
-    html += `<optgroup label="已定稿 Approved（${approved.length}）">${renderOpts(approved, '✓ ')}</optgroup>`;
+    const doneMap = new Map();
+    for (const s of approved) {
+      if (!doneMap.has(s.epFolder)) doneMap.set(s.epFolder, { epNum: s.epNum, epDisplay: s.epDisplay, items: [] });
+      doneMap.get(s.epFolder).items.push(s);
+    }
+    const doneGroups = [...doneMap.values()].sort((a, b) => (b.epNum - a.epNum) || a.epDisplay.localeCompare(b.epDisplay));
+    const sel = document.createElement('select');
+    sel.className = 'ep-spec-select done-select';
+    sel.title = `已完成 Approved（共 ${approved.length} 題）`;
+    const isActive = approved.some((x) => x.path === state.specPath);
+    if (isActive) sel.classList.add('active');
+    let html = `<option value="">✓ 已完成（${approved.length}）</option>`;
+    for (const grp of doneGroups) {
+      grp.items.sort((a, b) => (a.qNum - b.qNum) || a.id.localeCompare(b.id));
+      html += `<optgroup label="${esc(grp.epDisplay)}（${grp.items.length}）">`;
+      html += grp.items.map((x) => `<option value="${esc(x.path)}">✓ ${esc(x.epCode)} · ${esc(x.qTag)}</option>`).join('');
+      html += '</optgroup>';
+    }
+    sel.innerHTML = html;
+    sel.value = isActive ? state.specPath : '';
+    sel.onchange = () => {
+      if (sel.value && sel.value !== state.specPath) loadSpecAt(sel.value);
+    };
+    frag.appendChild(sel);
   }
-  if (!html) {
-    html = '<option value="">（無題目）</option>';
+
+  if (!epGroups.length && !approved.length) {
+    const empty = document.createElement('span');
+    empty.className = 'spec-nav-label';
+    empty.textContent = '（尚無題目）';
+    frag.appendChild(empty);
   }
-  sel.innerHTML = html;
-  if (state.specPath && state.specs.some((s) => s.path === state.specPath)) {
-    sel.value = state.specPath;
-  }
+
+  wrap.innerHTML = '';
+  wrap.appendChild(frag);
 }
 
 async function init() {
@@ -340,14 +413,11 @@ async function init() {
   state.config = cfgRes.config;
   state.cookies = cfgRes.cookies;
   renderCookieIndicator();
-  const sel = $('specSelect');
   renderSpecSelect();
-  const firstPending = specs.find((s) => s.status?.visual !== 'approved');
-  const initialSpec = firstPending || specs[0];
+  const sortedMetas = sortSpecList(specs.map(parseSpecMeta));
+  const firstPending = sortedMetas.find((s) => s.status?.visual !== 'approved');
+  const initialSpec = firstPending || sortedMetas[0];
   if (initialSpec) await loadSpecAt(initialSpec.path);
-  sel.onchange = () => {
-    if (sel.value) loadSpecAt(sel.value);
-  };
   startCollabLoops();
   maybeShowFirstRunHelp();
 }
@@ -394,6 +464,7 @@ async function loadSpecAt(specPath) {
   state.rawOut = rw?.e ?? Math.ceil(maxOut + 45);
   $('rawRangeLabel').textContent = `${state.rawIn.toFixed(0)}s – ${state.rawOut.toFixed(0)}s`;
   setDirty(false);
+  renderSpecSelect();
   renderAll();
   if (state.report?.out_file) attachMixAudio(state.report.out_file);
   loadRawWindow().catch(() => {});
@@ -1191,6 +1262,7 @@ $('historySelect').onchange = async (e) => {
   state.spec = data.spec;
   state.history = data.history;
   setDirty(false);
+  renderSpecSelect();
   renderAll();
   toast('已還原歷史版本（如已改段落請按重混）');
 };

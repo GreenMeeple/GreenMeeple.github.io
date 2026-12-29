@@ -38,6 +38,36 @@ body {
   padding: 5px 8px; font-size: 13px;
 }
 
+.spec-nav-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding: 8px 18px;
+  background: #1d1c1a; color: #f5efe3;
+  border-bottom: 1.5px solid #33302b;
+}
+.spec-nav-label {
+  font-size: 12px; font-weight: 700; color: #d6cbb8; white-space: nowrap;
+}
+.spec-dropdowns {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0;
+}
+.ep-spec-select {
+  background: #2a2825; color: #f5efe3;
+  border: 1.5px solid #47433c; border-radius: 8px;
+  padding: 5px 10px; font-size: 13px; font-weight: 600;
+  cursor: pointer; max-width: 320px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ep-spec-select:hover { border-color: #7c7569; background: #33302c; }
+.ep-spec-select.active {
+  background: var(--paper); color: var(--ink);
+  border-color: var(--vermilion); box-shadow: 0 0 0 1px var(--vermilion);
+}
+.ep-spec-select.done-select { border-color: #2f5e48; }
+.ep-spec-select.done-select.active {
+  background: #ecfdf5; color: #064e3b;
+  border-color: var(--gm); box-shadow: 0 0 0 1px var(--gm);
+}
+
 .gates { display: flex; gap: 6px; }
 .gate-tab {
   background: #262626; color: #ccc; border: 1px solid #3c3c3c; border-radius: 8px;
@@ -884,6 +914,21 @@ body {
     max-width: 100%;
     min-height: 36px;
     font-size: 14px;
+  }
+  .spec-nav-bar {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .spec-dropdowns {
+    width: 100%;
+    gap: 6px;
+  }
+  .ep-spec-select {
+    flex: 1 1 160px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 36px;
+    font-size: 13px;
   }
   .gates {
     width: 100%;

@@ -4,14 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《試掣！》三關製作工作台</title>
-  <link rel="stylesheet" href="style.css?v=36f02501ca" />
+  <link rel="stylesheet" href="style.css?v=24633db0b6" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="dot"></span>
       <h1>《試掣！》製作工作台</h1>
-      <select id="specSelect" title="選擇題目"></select>
     </div>
 
     <nav class="gates">
@@ -37,6 +36,11 @@
       <span id="saveState" class="save-state">已同步</span>
     </div>
   </header>
+
+  <nav id="specNavBar" class="spec-nav-bar" aria-label="按集數與完成狀態選擇題目">
+    <span class="spec-nav-label">📂 選擇題目</span>
+    <div id="specDropdowns" class="spec-dropdowns"></div>
+  </nav>
 
   <div id="collabBar" class="collab-bar">
     <div class="collab-left">
@@ -389,7 +393,7 @@
         <section class="help-pane active" data-pane="review">
           <div class="help-lead">日常審片都在預設的 <b>「🎬 導演審片室」</b> 完成，不用開進階面板：</div>
           <ol class="help-steps">
-            <li><b>選題目</b>：左上角下拉選單揀題目（優先看「待審 / 進行中」分組）。</li>
+            <li><b>選題目</b>：上方按各集 <b>EP</b> 與 <b>「✓ 已完成」</b> 各自獨立的下拉選單揀題目（進行中題目按集數分開，已定稿統一收於「已完成」）。</li>
             <li><b>播片找位</b>：按 <b>空白鍵</b> 播放／暫停，或按 <code>◀ -1s</code> / <code>+1s ▶</code> 微調秒數。</li>
             <li><b>插旗留言</b>：播到有問題嗰秒，在右側輸入框打字（或語音輸入）按 <b>「🚩 在目前秒數插旗」</b>，系統會自動署上你的名字。</li>
             <li><b>確認結案</b>：修改好再睇一次，確認冇問題就由提意見嘅成員親手按 <b>「✓ 已修」</b>。</li>
@@ -451,6 +455,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="app.js?v=36f02501ca" type="module"></script>
+  <script src="app.js?v=24633db0b6" type="module"></script>
 </body>
 </html>
