@@ -3,56 +3,454 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <meta http-equiv="refresh" content="0; url=https://tactics-dylan-school-garlic.trycloudflare.com" />
-  <title>《試掣！》線上製作工作台入口</title>
-  <style>
-    :root { --paper:#FFF8EC; --ink:#141414; --vermilion:#F54D36; --teal:#00A3A7; --muted:#665E52; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 20px; background: var(--paper); color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-    }
-    .card {
-      width: 100%; max-width: 440px; background: #fff; border: 3px solid var(--ink);
-      border-radius: 16px; padding: 26px 24px; box-shadow: 6px 6px 0 var(--vermilion); text-align: center;
-    }
-    .badge {
-      display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 12px;
-      border-radius: 99px; margin-bottom: 12px; border: 1.5px solid var(--ink);
-    }
-    .badge.online { background: #dcfce7; color: #166534; }
-    .badge.offline { background: #fef3c7; color: #92400e; }
-    h1 { margin: 0 0 8px; font-size: 21px; }
-    p { margin: 6px 0 14px; font-size: 14px; color: var(--muted); line-height: 1.55; }
-    .hint code { background: #f3efe6; padding: 2px 6px; border-radius: 5px; color: var(--ink); }
-    .btn {
-      display: inline-block; text-decoration: none; cursor: pointer;
-      background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 10px;
-      padding: 11px 22px; font-size: 14px; font-weight: 800;
-    }
-    .btn:hover { background: var(--vermilion); border-color: var(--ink); }
-    .meta { margin-top: 16px; font-size: 11px; color: var(--muted); line-height: 1.5; }
-  </style>
+  <title>《試掣！》三關製作工作台</title>
+  <link rel="stylesheet" href="style.css?v=36f02501ca" />
 </head>
 <body>
-  <main class="card">
-    
-      <div class="badge online">● 主機線上運作中</div>
-      <h1>《試掣！》線上製作工作台</h1>
-      <p>正在自動跳轉至目前的加密協作通道…</p>
-      <a id="goBtn" class="btn" href="https://tactics-dylan-school-garlic.trycloudflare.com">立即進入工作台 →</a>
-      <div class="meta">通道更新時間：29/12/2026 10:16:31<br/>若網頁顯示 530 / 無法連線，表示主機剛休息，請通知管理員重新開啟。</div>
-      <script>
-        (function () {
-          var target = "https://tactics-dylan-school-garlic.trycloudflare.com";
-          if (target) window.location.replace(target);
-        })();
-      </script>
-    
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>《試掣！》製作工作台</h1>
+      <select id="specSelect" title="選擇題目"></select>
+    </div>
+
+    <nav class="gates">
+      <button class="gate-tab active" data-gate="visual">🎬 導演審片室 <span class="badge" id="badge-visual">pending</span></button>
+      <button id="btnAdvGates" class="btn small adv-toggle" type="button" title="展開或收起手動微調工具">🔧 進階手動微調 ▾</button>
+      <span id="advGateTabs" class="adv-gates" style="display:none">
+        <button class="gate-tab" data-gate="audio">① 音訊微調 <span class="badge" id="badge-audio">draft</span></button>
+        <button class="gate-tab" data-gate="media">② 素材微調 <span class="badge" id="badge-media">pending</span></button>
+      </span>
+    </nav>
+
+    <div class="top-actions">
+      <button id="btnOpenHelp" class="btn small help-btn" type="button" title="工作台使用教學與速查手冊">❓ 教學</button>
+      <button id="btnAccount" class="btn small account-btn" type="button" title="成員帳號、改密碼與團隊管理" style="display:none">
+        👤 <span id="accountName">--</span>
+      </button>
+      <button id="btnOpenSettings" class="btn small settings-btn" type="button" title="Cookie 與工作台預設設定">
+        <span id="cookieDot" class="cookie-dot"></span>⚙ 設定
+      </button>
+      <select id="historySelect" title="還原歷史版本">
+        <option value="">還原版本…</option>
+      </select>
+      <span id="saveState" class="save-state">已同步</span>
+    </div>
+  </header>
+
+  <div id="collabBar" class="collab-bar">
+    <div class="collab-left">
+      <span id="presenceBox" class="collab-pill">👀 目前在線：載入中…</span>
+      <span id="revInfo" class="collab-pill mono">v--</span>
+      <button id="btnReloadLatest" class="btn small" type="button" title="從主機重新載入此題最新版本">↻ 重新載入</button>
+    </div>
+    <div id="jobsBanner" class="collab-jobs">✅ 任務佇列空閒</div>
+  </div>
+
+  <main id="gate-audio" class="gate-panel">
+    <section class="transport-card">
+      <div class="transport-left">
+        <button id="btnPlay" class="btn primary">▶ 播放</button>
+        <button id="btnStopSeg" class="btn" title="單句播放模式切換">單句循環：關</button>
+        <span id="timeReadout" class="mono">00.00 / 00.00 s</span>
+        <select id="speedSelect" title="播放速度">
+          <option value="1">1.0×</option>
+          <option value="1.25">1.25×</option>
+          <option value="0.85">0.85×</option>
+        </select>
+      </div>
+
+      <div class="kpi-row" id="kpiRow">
+        <span class="kpi">I: <b id="kpiI">--</b> LUFS</span>
+        <span class="kpi">LRA: <b id="kpiLRA">--</b> LU</span>
+        <span class="kpi">TP: <b id="kpiTP">--</b> dBFS</span>
+        <span class="kpi">真空: <b id="kpiSil">--</b></span>
+        <span class="kpi muted" id="kpiTime">未混音</span>
+      </div>
+
+      <div class="transport-right">
+        <button id="btnRemix" class="btn accent">🎛 重混試聽</button>
+        <button id="btnApproveAudio" class="btn approve">✓ 批准音訊鎖定</button>
+      </div>
+    </section>
+
+    <section class="viz-card">
+      <div class="viz-legend">
+        <span class="leg ben">Ben</span>
+        <span class="leg lamling">林靈</span>
+        <span class="leg gm">GreenMeeple</span>
+        <span class="leg carson">Carson</span>
+        <span class="leg muted-track">灰淡＝已靜音軌</span>
+        <span class="leg mix">終混響度 (TARGET -14 LUFS)</span>
+        <span class="leg warn">紅線＝數碼真空</span>
+      </div>
+      <canvas id="waveCanvas" width="1200" height="270"></canvas>
+      <audio id="mixPlayer" preload="auto"></audio>
+      <audio id="soloPlayer" preload="none"></audio>
+    </section>
+
+    <section class="raw-card" id="rawCard" style="display:none">
+      <details id="rawDetails">
+        <summary>原片未剪區間瀏覽器（試聽漏剪原聲、一鍵補剪／擴展）</summary>
+        <div class="raw-toolbar">
+          <div class="raw-range">
+            <button id="btnRawPrev" class="btn small">◀ 前擴 30s</button>
+            <span id="rawRangeLabel" class="mono">6415s – 6595s</span>
+            <button id="btnRawNext" class="btn small">後擴 30s ▶</button>
+            <button id="btnRawLoad" class="btn small primary">載入原片波形</button>
+          </div>
+          <div class="raw-pick">
+            <button id="btnRawPlay" class="btn small">▶ 播原片</button>
+            <span id="rawTimeReadout" class="mono">0.00s</span>
+            <label>起 <input id="rawPickIn" type="number" step="0.1" style="width:82px" /></label>
+            <button id="btnSetRawIn" class="btn small" title="設為目前原片播放位置">設起點</button>
+            <label>終 <input id="rawPickOut" type="number" step="0.1" style="width:82px" /></label>
+            <button id="btnSetRawOut" class="btn small" title="設為目前原片播放位置">設終點</button>
+            <button id="btnRawAddSeg" class="btn small accent">＋ 剪入這段到編輯</button>
+          </div>
+        </div>
+        <div id="rawGaps" class="raw-gaps"></div>
+        <canvas id="rawCanvas" width="1200" height="120"></canvas>
+        <audio id="rawPlayer" preload="auto"></audio>
+      </details>
+    </section>
+
+    <section class="mix-settings">
+      <details>
+        <summary>混音底噪・BGM・SFX 參數</summary>
+        <div class="settings-grid">
+          <label class="bgm-file-label">BGM 檔案
+            <div class="bgm-file-row">
+              <button type="button" id="btnPlayBgm" class="btn small" title="試聽此 BGM 原聲">▶</button>
+              <select id="cfgBgmFile"></select>
+            </div>
+          </label>
+          <label>BGM 起始 (s) <input id="cfgBgmOff" type="number" step="0.5" /></label>
+          <label title="選擇「中段無縫裁剪」會自動在樂句中段剪齊長度，保留開頭 0:00 與結尾自然銜接，適合 Reels 無限重播">BGM 循環模式
+            <select id="cfgBgmLoopMode">
+              <option value="default">預設循環</option>
+              <option value="mid_cut">頭尾無縫裁剪（推薦）</option>
+            </select>
+          </label>
+          <label>講話 Duck (dB) <input id="cfgBgmDuck" type="number" step="0.5" /></label>
+          <label>空檔回升 (dB) <input id="cfgBgmGap" type="number" step="0.5" /></label>
+          <label title="預設 -96 dB 停用，避免合成底噪疊在 BGM 上">Room Tone (dB，≤-80 停用) <input id="cfgRoomDb" type="number" step="1" /></label>
+          <label>目標響度 (LUFS) <input id="cfgLufs" type="number" step="0.5" /></label>
+        </div>
+        <div id="bgmLoopInfo" class="bgm-loop-info" style="display:none;margin-top:8px;padding:7px 10px;border-radius:8px;background:#eef8f8;border:1px solid #99d6d8;font-size:12px;color:#0f5a5c;"></div>
+        <div class="bgm-dl-box">
+          <div class="bgm-dl-head">
+            <b>⬇ 從 YouTube / Bilibili 下載新 BGM（存入 01_Music_BGM/）</b>
+            <span id="bgmDlStatus" class="bgm-dl-status"></span>
+          </div>
+          <div class="bgm-dl-row">
+            <input id="bgmDlUrl" type="url" placeholder="https://www.youtube.com/watch?v=... 或 Bilibili 連結" style="flex:2;min-width:240px" />
+            <input id="bgmDlName" type="text" placeholder="語意檔名（例：bgm_xmas_jazz）" style="flex:1;min-width:170px" />
+            <input id="bgmDlStart" type="text" placeholder="起點 0:15" style="width:92px" title="選填：秒數或 mm:ss" />
+            <input id="bgmDlEnd" type="text" placeholder="終點 2:30" style="width:92px" title="選填：秒數或 mm:ss" />
+            <button type="button" id="btnDownloadBgm" class="btn small accent">⬇ 下載並套用 BGM</button>
+          </div>
+        </div>
+        <div class="sfx-box">
+          <div class="sfx-head">
+            <b>音效 SFX</b>
+            <button id="btnAddSfx" class="btn small">+ 新增 SFX</button>
+          </div>
+          <div id="sfxList"></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="segments-card">
+      <div class="seg-toolbar">
+        <h2>對白段落與 4 軌淨化（共 <span id="segCount">0</span> 段）</h2>
+        <div class="seg-tools">
+          <button id="btnAutoSnap" class="btn small primary" title="自動偵測每句語音起落點並留呼吸位，不用人手拉接位">⚡ 自動貼齊語音邊界</button>
+          <button id="btnToggleAdv" class="btn small" title="顯示／隱藏入出點微調與原片瀏覽器">進階微調：關</button>
+          <label id="lblAutoPreview" style="display:none;align-items:center;gap:4px;font-size:12px;font-weight:700" title="調整入出點或靜音軌後 0.25 秒自動試聽這一段">
+            <input id="chkAutoPreview" type="checkbox" checked /> 即時自動試聽
+          </label>
+          <button id="btnAddSpeech" class="btn small accent adv-only" style="display:none">+ 新增對白段</button>
+          <button id="btnAddPause" class="btn small adv-only" style="display:none">+ 插入 Pause</button>
+          <button id="btnSaveSpec" class="btn small">儲存 Spec</button>
+        </div>
+      </div>
+      <div id="segmentsList" class="segments-list"></div>
+    </section>
   </main>
+
+  <main id="gate-media" class="gate-panel">
+    <section class="transport-card media-bar">
+      <div class="transport-left">
+        <h2 style="margin:0;font-size:16px">② 素材選擇與裁切</h2>
+        <span id="mediaProgressKpi" class="kpi">載入中…</span>
+      </div>
+      <div class="transport-right">
+        <button id="btnCollapseDone" class="btn small" type="button" title="一次摺疊所有已選定或已略過的爆點">▾ 摺疊已選</button>
+        <button id="btnExpandAllBeats" class="btn small" type="button" title="展開全部爆點">▸ 展開全部</button>
+        <button id="btnAddBeat" class="btn small">＋ 新增爆點</button>
+        <button id="btnApproveMedia" class="btn approve">✓ 批准素材鎖定</button>
+      </div>
+    </section>
+    <div id="mediaGateRoot" class="beats-list"></div>
+  </main>
+
+  <main id="gate-visual" class="gate-panel active">
+    <section class="transport-card">
+      <div class="transport-left">
+        <h2 style="margin:0;font-size:16px">🎬 導演審片室</h2>
+        <span id="visualStatusInfo" class="kpi">載入中…</span>
+      </div>
+      <div class="transport-right">
+        <button id="btnSnapshot" class="btn" title="約 5 秒截取全部關鍵幀總覽，不必等全片渲染">📸 5 秒關鍵幀快檢</button>
+        <button id="btnRenderDraft" class="btn accent">⚡ 草稿渲染 (540×960)</button>
+        <button id="btnRenderFinal" class="btn primary">🎬 全解度渲染 (1080×1920)</button>
+        <button id="btnApproveVisual" class="btn approve">✓ 批准視覺定稿</button>
+      </div>
+    </section>
+
+    <div class="visual-grid">
+      <section class="draft-col">
+        <div class="draft-stage">
+          <div id="draftEmptyHint" class="draft-empty">尚未渲染草稿影片<br/>可直接語音叫 Agent 一條龍出初稿，或按右上「⚡ 草稿渲染」</div>
+          <video id="draftVideo" controls playsinline loop style="display:none"></video>
+        </div>
+        <div class="draft-controls">
+          <button id="btnDraftBack" class="btn small">◀ -1s</button>
+          <span id="draftTimeReadout" class="mono">0.00 / 0.00 s</span>
+          <button id="btnDraftFwd" class="btn small">+1s ▶</button>
+        </div>
+        <div class="director-copy-bar">
+          <button id="btnCopyTime" class="btn small primary" type="button" title="複製目前秒數與對應對白段 ID，方便在對話框語音口述修改">📋 複製目前秒數</button>
+          <span id="draftSegHint" class="draft-seg-hint mono">播片時自動顯示對應段落…</span>
+        </div>
+        <div id="reviewPinBar" class="rev-pin-bar" title="紅色旗幟＝待處理留言，點擊跳轉"></div>
+      </section>
+
+      <section class="review-col">
+        <div class="review-card">
+          <h3>🚩 時間線插旗留言（<span id="reviewCount">0</span>）</h3>
+          <form id="reviewForm" class="review-form">
+            <input id="reviewInput" type="text" placeholder="播到有問題嗰秒，喺度語音或輸入修正意見後按 Enter…" />
+            <button type="submit" class="btn small accent">🚩 在目前秒數插旗</button>
+          </form>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+
+        <div class="review-card">
+          <div class="qa-head">
+            <h3>📸 5 秒關鍵幀快檢 <span id="snapMetaBadge" class="badge">尚未截取</span></h3>
+            <button id="btnOpenSnapSheet" class="btn small" type="button" style="display:none">🔍 放大總覽圖</button>
+          </div>
+          <div id="snapshotGallery" class="snap-grid"></div>
+        </div>
+
+        <div class="review-card">
+          <div class="qa-head">
+            <h3>🛡️ 自動 QA 關卡 <span id="qaBadge" class="badge">未檢查</span></h3>
+            <button id="btnRunQa" class="btn small primary">🔍 執行 QA 檢查</button>
+          </div>
+          <div id="qaList" class="qa-list"></div>
+        </div>
+
+        <div class="review-card">
+          <h3>🎞️ 視覺卡片快速跳轉</h3>
+          <div id="cardJumpList" class="card-jump-list"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>⚙ 工作台與 Cookie 持久化設定</h3>
+        <button id="btnCloseSettings" class="btn small" type="button">✕</button>
+      </div>
+      <div class="modal-field">
+        <label for="cfgYtCookies">YouTube cookies.txt 路徑（本機已授權 Netscape Cookie 檔）</label>
+        <input id="cfgYtCookies" type="text" placeholder="/Users/.../Downloads/www.youtube.com_cookies.txt" />
+        <div id="cfgYtStatus" class="cookie-status missing">尚未檢測</div>
+      </div>
+      <div class="modal-field">
+        <label for="cfgBiliCookies">Bilibili cookies.txt 路徑（選填，1080p 下載用）</label>
+        <input id="cfgBiliCookies" type="text" placeholder="/Users/.../Downloads/www.bilibili.com_cookies.txt" />
+        <div id="cfgBiliStatus" class="cookie-status missing">尚未設定</div>
+      </div>
+      <div class="modal-field">
+        <label for="cfgDefaultBgm">預設襯底 BGM（專案相對路徑）</label>
+        <input id="cfgDefaultBgm" type="text" placeholder="01_Shared_Assets/01_Music_BGM/bgm_quiz_variety_groove.wav" />
+      </div>
+      <div class="modal-foot">
+        <button id="btnCheckCookies" class="btn small" type="button">🔍 重新檢測 Cookie</button>
+        <button id="btnSaveSettings" class="btn primary" type="button">💾 儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="offlineOverlay" class="login-overlay" style="display:none">
+    <div class="login-card" style="text-align:center">
+      <div class="login-head" style="justify-content:center">
+        <span class="dot"></span>
+        <div>
+          <h2>《試掣！》線上製作工作台</h2>
+          <p id="offlineSub" class="login-sub">○ 主機目前離線或通道重連中</p>
+        </div>
+      </div>
+      <p id="offlineMsg" style="font-size:13px;color:var(--muted);line-height:1.6;margin:10px 0 16px">
+        管理員啟動主機後，此頁會自動接通最新加密通道，無須離開 <code>greenmeeple.github.io/sizai/</code>。
+      </p>
+      <button id="btnRetryConnect" class="btn primary login-submit" type="button">↻ 重新檢查主機連線</button>
+    </div>
+  </div>
+
+  <div id="loginOverlay" class="login-overlay" style="display:none">
+    <form id="loginForm" class="login-card">
+      <div class="login-head">
+        <span class="dot"></span>
+        <div>
+          <h2>《試掣！》線上製作工作台</h2>
+          <p class="login-sub">請使用管理員發放的團隊帳號密碼登入</p>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label for="loginUsername">帳號（Username）</label>
+        <input id="loginUsername" name="username" type="text" autocomplete="username" required placeholder="例如：alex / ben / lamling / carson" />
+      </div>
+      <div class="modal-field">
+        <label for="loginPassword">密碼（Password）</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="請輸入團隊密碼" />
+      </div>
+      <label class="login-remember">
+        <input id="loginRemember" type="checkbox" checked /> 記住此裝置 7 天（免重複登入）
+      </label>
+      <div id="loginError" class="login-err"></div>
+      <button id="btnLoginSubmit" class="btn primary login-submit" type="submit">🔐 登入工作台</button>
+    </form>
+  </div>
+
+  <div id="accountModal" class="modal-backdrop">
+    <div class="modal-box account-modal-box">
+      <div class="modal-head">
+        <h3>👤 帳號與團隊管理</h3>
+        <button id="btnCloseAccount" class="btn small" type="button">✕</button>
+      </div>
+      <div id="accountSummary" class="account-summary"></div>
+
+      <div id="changePwdBox" class="account-section">
+        <h4>更改自己的密碼</h4>
+        <div class="modal-field">
+          <label for="pwdCurrent">目前密碼</label>
+          <input id="pwdCurrent" type="password" autocomplete="current-password" />
+        </div>
+        <div class="modal-field">
+          <label for="pwdNext">新密碼（至少 6 字元）</label>
+          <input id="pwdNext" type="password" autocomplete="new-password" />
+        </div>
+        <button id="btnChangePwd" class="btn small primary" type="button">🔑 更新密碼</button>
+      </div>
+
+      <div id="adminTeamBox" class="account-section" style="display:none">
+        <h4>團隊成員清單（僅管理員可見）</h4>
+        <div id="teamUsersList" class="team-users-list"></div>
+        <div class="team-add-row">
+          <input id="newUserUsername" type="text" placeholder="帳號（小寫英數）" />
+          <input id="newUserName" type="text" placeholder="顯示名稱" />
+          <select id="newUserRole">
+            <option value="editor">editor（剪輯／審片）</option>
+            <option value="admin">admin（管理員）</option>
+          </select>
+          <button id="btnAddTeamUser" class="btn small accent" type="button">＋ 新增成員</button>
+        </div>
+        <div id="adminPwdReveal" class="admin-pwd-reveal" style="display:none"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="btnLogout" class="btn danger" type="button">🚪 登出</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal-backdrop">
+    <div class="modal-box help-modal-box">
+      <div class="modal-head">
+        <h3>❓ 《試掣！》工作台 30 秒上手教學</h3>
+        <button id="btnCloseHelp" class="btn small" type="button">✕</button>
+      </div>
+
+      <div class="help-tabs" role="tablist">
+        <button type="button" class="help-tab active" data-tab="review">🎬 審片與插旗</button>
+        <button type="button" class="help-tab" data-tab="media">② 換圖與上傳</button>
+        <button type="button" class="help-tab" data-tab="audio">① 音訊與字幕</button>
+        <button type="button" class="help-tab" data-tab="collab">👥 多人防撞車</button>
+      </div>
+
+      <div class="help-body">
+        <section class="help-pane active" data-pane="review">
+          <div class="help-lead">日常審片都在預設的 <b>「🎬 導演審片室」</b> 完成，不用開進階面板：</div>
+          <ol class="help-steps">
+            <li><b>選題目</b>：左上角下拉選單揀題目（優先看「待審 / 進行中」分組）。</li>
+            <li><b>播片找位</b>：按 <b>空白鍵</b> 播放／暫停，或按 <code>◀ -1s</code> / <code>+1s ▶</code> 微調秒數。</li>
+            <li><b>插旗留言</b>：播到有問題嗰秒，在右側輸入框打字（或語音輸入）按 <b>「🚩 在目前秒數插旗」</b>，系統會自動署上你的名字。</li>
+            <li><b>確認結案</b>：修改好再睇一次，確認冇問題就由提意見嘅成員親手按 <b>「✓ 已修」</b>。</li>
+          </ol>
+          <div class="help-tip">
+            <b>⚡ 慳時間貼士</b>：改完字幕或換完圖唔使等全片渲染，先按右上 <b>「📸 5 秒關鍵幀快檢」</b>，5 秒就睇到全部字卡排版有冇出界；全部 <code>🚩</code> 清零且 <b>自動 QA 0 錯誤</b> 先按 <b>「🎬 全解度渲染」</b>。
+          </div>
+        </section>
+
+        <section class="help-pane" data-pane="media">
+          <div class="help-lead">要換圖片、補影片或調裁切？點頂部 <b>「🔧 進階手動微調」→「② 素材微調」</b>：</div>
+          <ol class="help-steps">
+            <li><b>找對應爆點</b>：每個爆點卡片都會顯示該段字幕對白與需求秒數（影片須 ≥ 需求秒數）。</li>
+            <li><b>三種加入素材方法</b>：
+              <ul>
+                <li><b>📁 本題素材</b>：直接揀該集簡報拆圖（最快）。</li>
+                <li><b>⬆ 上傳圖／片</b>：直接由你電腦／手機揀檔或拖拉上傳（上限 200MB，支援 PNG / JPG / WEBP / GIF / MP4 / MOV）。</li>
+                <li><b>＋ 貼 URL 加候選</b>：貼 YouTube / Bilibili 連結＋起終點秒數下載。</li>
+              </ul>
+            </li>
+            <li><b>揀選與微調裁切</b>：按 <b>「揀這個」</b> 套用；按 <b>「✂ 入出點／裁切」</b> 可修剪秒數，並切換 <code>完整顯示 (Contain)</code> 或 <code>滿版裁切 (Cover)</code>（內建 IG 9:16 安全區虛線預覽）。</li>
+            <li><b>試睇效果</b>：改完返去 <b>「🎬 導演審片室」</b> 按 <b>「📸 5 秒關鍵幀快檢」</b> 或 <b>「⚡ 草稿渲染」</b> 睇成品。</li>
+          </ol>
+        </section>
+
+        <section class="help-pane" data-pane="audio">
+          <div class="help-lead">要改字幕文字、消走雜音或調 BGM？點頂部 <b>「🔧 進階手動微調」→「① 音訊微調」</b>：</div>
+          <ol class="help-steps">
+            <li><b>改雙語字幕</b>：直接改每句嘅中文（自然香港書面語）同英文；英文原聲單行時中文欄留空，撇號請用直引號 <code>'</code>。</li>
+            <li><b>4 軌獨立靜音</b>：每句都有 <b style="color:#0284C7">Ben</b> / <b style="color:#8B5CF6">林靈</b> / <b style="color:#1E9E63">GM</b> / <b style="color:#F54D36">Carson</b> 開關，邊條軌有插話雜音直接點暗佢即可消音（留返笑聲氣氛）。</li>
+            <li><b>必須按重混</b>：改完音訊、入出點、BGM 或音效後，記得按右上 <b>「🎛 重混試聽」</b>，確認響度維持 <code>-14 LUFS</code>、真空為 <code>0</code>。</li>
+            <li><b>改錯唔怕</b>：每次儲存都會自動保留最近 20 版，右上角 <b>「還原版本…」</b> 可一鍵返轉頭。</li>
+          </ol>
+        </section>
+
+        <section class="help-pane" data-pane="collab">
+          <div class="help-lead">2–4 人同時開網頁協作時，留意頂部協作橫條就唔會撞車：</div>
+          <ul class="help-steps">
+            <li><b>👀 查看此題</b>：會實時顯示邊個隊友開緊同一題。建議<b>同一題同一時間只由一人大改</b>，其他人用 <code>🚩</code> 插旗提供意見。</li>
+            <li><b>⏳ 任務佇列</b>：主機一次只算一支片。見到「執行中：某某 · 草稿渲染」代表排緊隊，等幾十秒就會自動輪到你，<b>唔使重複狂按</b>。</li>
+            <li><b>vN 防互蓋保護</b>：如果隊友啱啱存咗新版而你畫面仲係舊版，儲存時系統會自動擋住並提示衝突，按 <b>「↻ 重新載入」</b> 攞最新版就唔會蓋走大家心血。</li>
+            <li><b>更改個人密碼</b>：隨時點右上角 <b>「👤 你的名字」</b> 改自己密碼；用完關瀏覽器即可，下次開 <code>greenmeeple.github.io/sizai/</code> 7 日內免重登。</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="modal-foot help-foot">
+        <label class="help-dismiss-lbl">
+          <input id="chkHelpNoAuto" type="checkbox" /> 下次登入不再自動彈出（可隨時按右上「❓ 教學」重開）
+        </label>
+        <button id="btnHelpDone" class="btn primary" type="button">👌 明白，開始開工！</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="預覽放大圖" />
+    <div class="lightbox-hint">點擊任意位置關閉</div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js?v=36f02501ca" type="module"></script>
 </body>
 </html>
